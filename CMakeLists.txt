@@ -4,6 +4,7 @@ project(MatchingEngine)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_BUILD_TYPE Release)
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
 
 add_executable(matching_engine src/OrderBook.cpp src/ReplayEngine.cpp src/main.cpp)
 target_include_directories(matching_engine PRIVATE src)

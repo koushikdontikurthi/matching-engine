@@ -11,6 +11,7 @@ struct PriceLevel {
     std::deque<Order> orders;
 };
 
+
 class OrderBook {
 public:
     void addOrder(Order order);
@@ -21,6 +22,10 @@ public:
     const std::map<int64_t, PriceLevel>& getAsks() const{
         return asks;
     }
+
+    OrderBook(){
+    orderIndex.reserve(1000);
+}
 
 private:
     std::map<int64_t, PriceLevel, std::greater<int64_t>>bids;
