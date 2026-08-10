@@ -1,5 +1,6 @@
 #include <benchmark/benchmark.h>
 #include "OrderBook.h"
+#include "ReplayEngine.h"
 
 static void BM_AddOrder(benchmark::State& state) {
     OrderBook book;
@@ -61,8 +62,35 @@ static void BM_CancelOrder(benchmark::State& state) {
         id++;
     }
 }
+
+static void BM_ReplayThroughput(benchmark::State& state) {
+    // Build 10k events once outside the loop
+    std::vector<Event> events;
+    events.reserve(10000);
+
+    for (uint64_t i = 1; i <= 10000; i++) {
+        Order order;
+        order.id = i;
+        order.side = (i % 2 == 0) ? Side::Buy : Side::Sell;
+        order.type = OrderType::Limit;
+        order.price = 100 + (i % 10);
+        order.quantity = 10;
+        order.sequence = i;
+
+        events.push_back({EventType::AddOrder, order, 0});
+    }
+
+    for (auto _ : state) {
+        OrderBook book;
+        ReplayEngine engine;
+        engine.run(events, book);
+    }
+
+    state.SetItemsProcessed(state.iterations() * 10000);
+}
 BENCHMARK(BM_AddOrder);
 BENCHMARK(BM_PartialMatch);
 BENCHMARK(BM_CancelOrder);
+BENCHMARK(BM_ReplayThroughput);
 
 BENCHMARK_MAIN();
