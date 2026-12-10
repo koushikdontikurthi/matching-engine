@@ -1,19 +1,38 @@
-cmake_minimum_required(VERSION 3.10)
-project(MatchingEngine)
+cmake_minimum_required(VERSION 3.14)
+project(MatchingEngine CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
-set(CMAKE_BUILD_TYPE Release)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(matching_engine src/OrderBook.cpp src/ReplayEngine.cpp src/main.cpp)
-target_include_directories(matching_engine PRIVATE src)
 
-add_executable(test_orderbook src/OrderBook.cpp src/ReplayEngine.cpp tests/test_orderbook.cpp)
-target_include_directories(test_orderbook PRIVATE src)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
 
-find_package(benchmark REQUIRED)
+add_library(orderbook src/OrderBook.cpp src/ReplayEngine.cpp)
+target_include_directories(orderbook PUBLIC src)
 
-add_executable(bench_orderbook src/OrderBook.cpp src/ReplayEngine.cpp benchmarks/bench_orderbook.cpp)
-target_include_directories(bench_orderbook PRIVATE src)
-target_link_libraries(bench_orderbook benchmark::benchmark pthread)
+
+add_executable(matching_engine src/main.cpp)
+target_link_libraries(matching_engine PRIVATE orderbook)
+
+include(FetchContent)
+FetchContent_Declare(googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG v1.15.2)
+FetchContent_MakeAvailable(googletest)
+
+enable_testing()
+add_executable(test_orderbook tests/test_orderbook.cpp)
+target_link_libraries(test_orderbook PRIVATE orderbook GTest::gtest_main)
+include(GoogleTest)
+gtest_discover_tests(test_orderbook)
+
+
+find_package(benchmark QUIET)
+if(benchmark_FOUND)
+    add_executable(bench_orderbook benchmarks/bench_orderbook.cpp)
+    target_link_libraries(bench_orderbook PRIVATE orderbook benchmark::benchmark)
+else()
+    message(STATUS "Google Benchmark not found - skipping benchmark")
+endif()
