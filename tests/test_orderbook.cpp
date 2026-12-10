@@ -177,3 +177,37 @@ TEST(OrderBookTest, Replay){
     
 }
 
+TEST(OrderBookTest, FilledOrderRemovedFromIndex){
+    OrderBook book;
+
+    Order sell{};
+    sell.id = 1; sell.side = Side::Sell; sell.type = OrderType::Limit;
+    sell.price = 100; sell.quantity = 10; sell.sequence = 1;
+    book.addOrder(sell);
+
+    Order buy{};
+    buy.id = 2; buy.side = Side::Buy; buy.type = OrderType::Limit;
+    buy.price = 100; buy.quantity = 10; buy.sequence = 2;
+    book.addOrder(buy);
+
+    EXPECT_EQ(book.orderCount(), 0u);
+}
+
+
+TEST(OrderBookTest, ManyFillsAtOneLevel){
+    OrderBook book;
+    for (uint64_t i = 1; i <= 50; ++i) {
+        Order s{};
+        s.id = i; s.side = Side::Sell; s.type = OrderType::Limit;
+        s.price = 100; s.quantity = 1; s.sequence = i;
+        book.addOrder(s);
+    }
+    Order b{};
+    b.id = 100; b.side = Side::Buy; b.type = OrderType::Limit;
+    b.price = 100; b.quantity = 50; b.sequence = 100;
+    book.addOrder(b);
+
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_EQ(book.orderCount(), 0u);
+}
+

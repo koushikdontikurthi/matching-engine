@@ -15,7 +15,9 @@ void OrderBook::addOrder(Order order){
             restingOrder.quantity -= fillQty;
         
             if(restingOrder.quantity == 0){
+                orderIndex.erase(restingOrder.id);                
                 bestAsk.orders.pop_front();
+
             }
 
             if(bestAsk.orders.empty()){
@@ -43,6 +45,7 @@ void OrderBook::addOrder(Order order){
             restingOrder.quantity -= fillQty;
 
             if(restingOrder.quantity == 0){
+                orderIndex.erase(restingOrder.id);
                 bestBid.orders.pop_front();
             }
 

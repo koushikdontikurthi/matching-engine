@@ -36,3 +36,6 @@ if(benchmark_FOUND)
 else()
     message(STATUS "Google Benchmark not found - skipping benchmark")
 endif()
+
+add_executable(latency_bench benchmarks/latency_bench.cpp)
+target_link_libraries(latency_bench PRIVATE orderbook)

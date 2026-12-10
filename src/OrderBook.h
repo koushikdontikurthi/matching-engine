@@ -19,6 +19,9 @@ public:
     const std::map<int64_t, PriceLevel, std::greater<int64_t>>& getBids() const{
         return bids;
     }
+    size_t orderCount() const {
+        return orderIndex.size();
+    }
     const std::map<int64_t, PriceLevel>& getAsks() const{
         return asks;
     }
