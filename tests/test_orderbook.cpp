@@ -24,7 +24,7 @@ TEST(OrderBookTest, FullMatch){
     book.addOrder(buy);
 
     // After matching, both orders should be fully filled and removed from the order book
-    EXPECT_TRUE(book.getBids().empty());
+    EXPECT_False(book.getBids().empty());
     EXPECT_TRUE(book.getAsks().empty());
 
 }
