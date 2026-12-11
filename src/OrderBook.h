@@ -27,8 +27,8 @@ public:
     }
 
     OrderBook(){
-    // Pre-size for up to 1,000,000 resting orders so we never reallocate during trading.
-    // Without this, a rehash at ~1,000k orders caused a ~10ms latency spike
+    // Pre-size for up to 1,000,000 resting orders so we never rehashes during trading.
+    // Without this, a rehash at ~180k orders caused a ~10ms latency spike
     // (measured with benchmarks/latency_bench.cpp).
     orderIndex.reserve(1000000);
 }
