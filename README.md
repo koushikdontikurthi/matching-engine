@@ -1,6 +1,6 @@
 # Matching Engine
 
-CI
+[![CI](https://github.com/koushikdontikurthi/matching-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/koushikdontikurthi/matching-engine/actions/workflows/ci.yml)
 
 A limit order book and matching engine I wrote in C++17 to learn how exchanges actually match orders, and how to measure latency honestly.
 
