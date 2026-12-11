@@ -1,9 +1,8 @@
 #include "OrderBook.h"
 #include "ReplayEngine.h"
-#include <iostream>
-#include <cassert>
+#include <gtest/gtest.h>
 
-void testFullMatch(){
+TEST(OrderBookTest, FullMatch){
     OrderBook book;
 
     Order sell;
@@ -25,13 +24,12 @@ void testFullMatch(){
     book.addOrder(buy);
 
     // After matching, both orders should be fully filled and removed from the order book
-    assert(book.getBids().empty());
-    assert(book.getAsks().empty());
+    EXPECT_TRUE(book.getBids().empty());
+    EXPECT_TRUE(book.getAsks().empty());
 
-    std::cout << "testFullMatch passed." << std::endl;
 }
 
-void testPartialMatch(){
+TEST(OrderBookTest, PartialMatch){
     OrderBook book;
 
     Order sell;
@@ -53,14 +51,12 @@ void testPartialMatch(){
     book.addOrder(buy);
 
     // After matching, the sell order should have 5 units remaining
-    assert(book.getAsks().empty());
-    assert(!book.getBids().empty());
-    assert(book.getBids().begin()->second.orders.front().quantity == 5);
-
-    std::cout << "testPartialMatch passed." << std::endl;
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_FALSE(book.getBids().empty());
+    EXPECT_EQ(book.getBids().begin()->second.orders.front().quantity, 5);
 }
 
-void testNoMatch(){
+TEST(OrderBookTest, NoMatch){
     OrderBook book;
 
     Order sell;
@@ -82,13 +78,12 @@ void testNoMatch(){
     book.addOrder(buy);
 
     // After adding, both orders should remain in the order book
-    assert(!book.getBids().empty());
-    assert(!book.getAsks().empty());
+    EXPECT_FALSE(book.getBids().empty());
+    EXPECT_FALSE(book.getAsks().empty());
 
-    std::cout << "noMatchTest passed." << std::endl;
 }
 
-void testCancelOrder(){
+TEST(OrderBookTest, CancelOrder){
     OrderBook book;
 
     Order sell;
@@ -104,13 +99,12 @@ void testCancelOrder(){
     book.cancelOrder(1);
 
     // After cancellation, the order book should be empty
-    assert(book.getAsks().empty());
-    assert(book.getBids().empty());
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_TRUE(book.getBids().empty());
 
-    std::cout << "testCancelOrder passed." << std::endl;
 }
 
-void testpricetimePriority(){
+TEST(OrderBookTest, PriceTimePriority){
     OrderBook book;
 
     Order sell1;
@@ -141,14 +135,13 @@ void testpricetimePriority(){
     book.addOrder(buy);
 
     // After matching, both buy orders should be filled in FIFO order
-    assert(book.getBids().empty());
-    assert(!book.getAsks().empty());
-    assert(book.getAsks().begin()->second.orders.front().id == 2);
+    EXPECT_TRUE(book.getBids().empty());
+    EXPECT_FALSE(book.getAsks().empty());
+    EXPECT_EQ(book.getAsks().begin()->second.orders.front().id, 2);
 
-    std::cout << "testPriceTimePriority passed." << std::endl;
 }
 
-void testReplay(){
+TEST(OrderBookTest, Replay){
     std::vector<Event> events;
 
     // Add a sell order
@@ -179,17 +172,42 @@ void testReplay(){
     ReplayEngine engine;
     engine.run(events, book);
 
-    assert(book.getBids().empty());
-    assert(book.getAsks().empty());
-    std::cout << "testReplay passed." << std::endl;
+    EXPECT_TRUE(book.getBids().empty());
+    EXPECT_TRUE(book.getAsks().empty());
+    
 }
-int main(){
-    testFullMatch();
-    testPartialMatch();
-    testNoMatch();
-    testCancelOrder();
-    testpricetimePriority();
-    testReplay();
-    std::cout << "All tests passed!" << std::endl;
-    return 0;
+
+TEST(OrderBookTest, FilledOrderRemovedFromIndex){
+    OrderBook book;
+
+    Order sell{};
+    sell.id = 1; sell.side = Side::Sell; sell.type = OrderType::Limit;
+    sell.price = 100; sell.quantity = 10; sell.sequence = 1;
+    book.addOrder(sell);
+
+    Order buy{};
+    buy.id = 2; buy.side = Side::Buy; buy.type = OrderType::Limit;
+    buy.price = 100; buy.quantity = 10; buy.sequence = 2;
+    book.addOrder(buy);
+
+    EXPECT_EQ(book.orderCount(), 0u);
 }
+
+
+TEST(OrderBookTest, ManyFillsAtOneLevel){
+    OrderBook book;
+    for (uint64_t i = 1; i <= 50; ++i) {
+        Order s{};
+        s.id = i; s.side = Side::Sell; s.type = OrderType::Limit;
+        s.price = 100; s.quantity = 1; s.sequence = i;
+        book.addOrder(s);
+    }
+    Order b{};
+    b.id = 100; b.side = Side::Buy; b.type = OrderType::Limit;
+    b.price = 100; b.quantity = 50; b.sequence = 100;
+    book.addOrder(b);
+
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_EQ(book.orderCount(), 0u);
+}
+
