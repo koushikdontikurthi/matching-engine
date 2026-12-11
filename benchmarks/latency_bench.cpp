@@ -72,4 +72,6 @@ int main() {
               << "p50:   " << overhead[overhead.size() / 2] << " ns\n"
               << "p99:   " << overhead[static_cast<size_t>(0.99 * (overhead.size() - 1))] << " ns\n"
               << "max:   " << overhead.back() << " ns\n";
+
+        std::cout << "\nresting orders at end: " << book.orderCount() << "\n";
 }

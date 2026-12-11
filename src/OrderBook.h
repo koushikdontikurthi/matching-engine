@@ -27,7 +27,7 @@ public:
     }
 
     OrderBook(){
-    orderIndex.reserve(1000);
+    orderIndex.reserve(1000000);
 }
 
 private:
