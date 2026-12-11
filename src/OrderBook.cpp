@@ -4,7 +4,7 @@ void OrderBook::addOrder(Order order){
     if (order.side == Side::Buy){
         while (order.quantity > 0 && !asks.empty()){
             auto& bestAsk = asks.begin()->second;
-            if(bestAsk.price > order.price){
+            if(order.type == OrderType::Limit && bestAsk.price > order.price){
                 break;
             }
 
@@ -35,7 +35,7 @@ void OrderBook::addOrder(Order order){
     }else if (order.side == Side::Sell){
         while(order.quantity>0 && !bids.empty()){
             auto& bestBid = bids.begin()->second;
-            if(bestBid.price < order.price){
+            if(order.type == OrderType::Limit && bestBid.price < order.price){
                 break;            
             }
 

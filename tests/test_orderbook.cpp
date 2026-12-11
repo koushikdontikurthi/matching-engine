@@ -211,3 +211,49 @@ TEST(OrderBookTest, ManyFillsAtOneLevel){
     EXPECT_EQ(book.orderCount(), 0u);
 }
 
+TEST(OrderBookTest, MarketBuyFillsAgainstAsk){
+    OrderBook book;
+
+    Order sell{};
+    sell.id = 1; sell.side = Side::Sell; sell.type = OrderType::Limit;
+    sell.price = 100; sell.quantity = 10; sell.sequence = 1;
+    book.addOrder(sell);
+
+    Order buy{};
+    buy.id = 2; buy.side = Side::Buy; buy.type = OrderType::Market;
+    buy.quantity = 10; buy.sequence = 2;   // no price: it's a market order
+    book.addOrder(buy);
+
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_TRUE(book.getBids().empty());
+}
+
+TEST(OrderBookTest, MarketSellFillsAgainstBid){
+    OrderBook book;
+
+    Order buy{};
+    buy.id = 1; buy.side = Side::Buy; buy.type = OrderType::Limit;
+    buy.price = 100; buy.quantity = 10; buy.sequence = 1;
+    book.addOrder(buy);
+
+    Order sell{};
+    sell.id = 2; sell.side = Side::Sell; sell.type = OrderType::Market;
+    sell.quantity = 10; sell.sequence = 2;   // no price: it's a market order
+    book.addOrder(sell);
+
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_TRUE(book.getBids().empty());
+}
+
+TEST(OrderBookTest, MarketOrderNeverRests){
+    OrderBook book;
+
+    Order buy{};
+    buy.id = 1; buy.side = Side::Buy; buy.type = OrderType::Market;
+    buy.quantity = 10; buy.sequence = 1;   // no price
+    book.addOrder(buy);
+
+    EXPECT_TRUE(book.getBids().empty());
+    EXPECT_TRUE(book.getAsks().empty());
+    EXPECT_EQ(book.orderCount(), 0u);
+}
